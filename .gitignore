@@ -5,7 +5,6 @@ __pycache__/
 *.py[cod]
 dist/
 public/*
-!public/.gitkeep
 
 # Local secrets and runtime data
 .env
