@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import os
 import secrets
+import tempfile
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from sqlalchemy.exc import SQLAlchemyError
@@ -9,7 +10,15 @@ from .extensions import bcrypt, db, jwt, socketio
 
 
 def create_app(test_config=None):
-    app = Flask(__name__)
+    # Vercel's deployed function bundle is read-only. Flask's instance folder
+    # must live in /tmp there, otherwise app startup can fail before any route
+    # (including the static homepage) is served.
+    instance_path = (
+        os.path.join(tempfile.gettempdir(), "aagman-instance")
+        if os.getenv("VERCEL")
+        else None
+    )
+    app = Flask(__name__, instance_path=instance_path)
     os.makedirs(app.instance_path, exist_ok=True)
     app.config.from_object(Config)
     if test_config:
