@@ -340,6 +340,23 @@ html:has(.kiosk),body:has(.kiosk){height:100%;min-height:0;overflow:hidden}
   .quick-input{bottom:calc(var(--k-footer-size) + 10px)!important}
   .mic-fab{bottom:calc(var(--k-footer-size) + 94px)!important}
 }
+
+/* The completed ticket needs the full content area so its QR never sits under
+   the floating voice controls or gets clipped by the status transcript. */
+.kiosk:has(.done-content) .flow-voice,
+.kiosk:has(.done-content) .mic-fab{display:none!important}
+.kiosk:has(.done-content) .k-main>.flow-card{overflow-y:auto;justify-content:flex-start}
+.done-content{max-height:none;overflow:visible;flex:none}
+.done-content .ticket-qr{min-height:92px}
+@media(max-height:760px){
+  .done-icon{width:42px;height:42px;margin-bottom:12px}
+  .done-content h2{font-size:clamp(34px,4.2vw,46px)!important;margin:8px 0}
+  .done-content>.step-copy{margin-bottom:10px}
+  .done-content .ticket-card{margin:8px auto;padding:12px 16px}
+  .done-content .ticket-divider{margin:7px 0}
+  .done-content .ticket-qr{margin-top:8px;padding-top:8px}
+  .done-content .finish-btn{min-height:38px}
+}
 .past-panel-head>button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #dce2d8;border-radius:50%;background:#fff;color:#315b43;font-size:28px;line-height:1;cursor:pointer}
 .past-entry-list{overflow:auto;padding:8px 20px 20px}
 .past-entry{padding:17px 10px;border-bottom:1px solid #e7e8df}
