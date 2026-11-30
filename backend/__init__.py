@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
 import os
-from flask import Flask
+import secrets
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
+from sqlalchemy.exc import SQLAlchemyError
 from .config import Config
 from .extensions import bcrypt, db, jwt, socketio
 
@@ -12,10 +14,24 @@ def create_app(test_config=None):
     app.config.from_object(Config)
     if test_config:
         app.config.update(test_config)
-    if os.getenv("VERCEL") and (app.config["SECRET_KEY"].startswith("development-only") or app.config["JWT_SECRET_KEY"].startswith("development-only")):
-        raise RuntimeError("Set SECRET_KEY and JWT_SECRET_KEY in the Vercel project environment.")
-    if os.getenv("VERCEL") and app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite:"):
-        raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database in the Vercel project environment.")
+    if os.getenv("VERCEL"):
+        configured = (
+            bool(os.getenv("SECRET_KEY"))
+            and not os.getenv("SECRET_KEY", "").startswith("development-only")
+            and bool(os.getenv("JWT_SECRET_KEY"))
+            and not os.getenv("JWT_SECRET_KEY", "").startswith("development-only")
+            and app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql+")
+        )
+        app.config["PRODUCTION_CONFIG_READY"] = configured
+        if not os.getenv("SECRET_KEY") or app.config["SECRET_KEY"].startswith("development-only"):
+            app.config["SECRET_KEY"] = secrets.token_urlsafe(48)
+        if not os.getenv("JWT_SECRET_KEY") or app.config["JWT_SECRET_KEY"].startswith("development-only"):
+            app.config["JWT_SECRET_KEY"] = secrets.token_urlsafe(48)
+        if not app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql+"):
+            app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+            app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
+    else:
+        app.config["PRODUCTION_CONFIG_READY"] = True
     db.init_app(app)
     bcrypt.init_app(app)
     jwt.init_app(app)
@@ -30,6 +46,21 @@ def create_app(test_config=None):
     app.register_blueprint(staff_bp, url_prefix="/api/staff")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
     app.register_blueprint(public_bp, url_prefix="/api/public")
+
+    @app.before_request
+    def require_production_configuration():
+        if os.getenv("VERCEL") and not app.config["PRODUCTION_CONFIG_READY"] and request.path.startswith("/api/") and request.path != "/api/health":
+            return jsonify(error="Configure PostgreSQL DATABASE_URL, SECRET_KEY, and JWT_SECRET_KEY in Vercel Project Settings."), 503
+
+    @app.errorhandler(SQLAlchemyError)
+    def database_error(error):
+        db.session.rollback()
+        app.logger.exception("Aagman database request failed")
+        return jsonify(error="The database is unavailable or not initialized. Run the Flask seed command against DATABASE_URL."), 503
+
+    @app.get("/")
+    def frontend():
+        return send_from_directory(os.path.join(app.root_path, os.pardir, "public"), "index.html")
 
     if app.config["SOCKETIO_ENABLED"]:
         from flask_jwt_extended import decode_token
@@ -57,7 +88,8 @@ def create_app(test_config=None):
 
     @app.get("/api/health")
     def health():
-        return {"ok": True, "service": "aagman"}
+        ready = app.config["PRODUCTION_CONFIG_READY"]
+        return jsonify(ok=ready, service="aagman", api_configured=ready), 200 if ready else 503
 
     @app.cli.command("seed")
     def seed_command():
