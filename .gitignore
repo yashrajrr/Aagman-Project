@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+public/*
+!public/.gitkeep
+
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+instance/
+backend/instance/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Vercel local metadata
+.vercel/
