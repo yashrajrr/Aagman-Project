@@ -318,6 +318,28 @@ html:has(.kiosk),body:has(.kiosk){height:100%;min-height:0;overflow:hidden}
 .past-panel-head{display:flex;align-items:flex-start;justify-content:space-between;padding:26px 30px 20px;border-bottom:1px solid #e7e8df}
 .past-panel-head h2{margin:7px 0 5px;color:#203a2e;font:600 32px 'DM Sans',sans-serif;letter-spacing:-.7px}
 .past-panel-head p{margin:0;color:#68796c;font:16px 'DM Sans',sans-serif}
+
+/* Keep the kiosk footer in the flex layout and reserve its space at every size. */
+.kiosk{--k-footer-size:63px;height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column}
+.k-head{height:76px;min-height:76px;flex:0 0 76px}
+.k-footer{height:var(--k-footer-size);min-height:var(--k-footer-size);flex:0 0 var(--k-footer-size)}
+.k-layout{height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow:hidden}
+.k-main{height:100%;min-height:0!important}
+.k-main>.flow-card{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.quick-input{bottom:calc(var(--k-footer-size) + 12px)!important}
+.mic-fab{bottom:calc(var(--k-footer-size) + 108px)!important}
+@media(max-width:700px){
+  .kiosk{--k-footer-size:44px}
+  .k-footer{padding-inline:14px}
+  .quick-input{bottom:calc(var(--k-footer-size) + 10px)!important}
+  .mic-fab{bottom:calc(var(--k-footer-size) + 106px)!important}
+}
+@media(max-height:700px){
+  .k-head{height:55px;min-height:55px;flex-basis:55px}
+  .kiosk{--k-footer-size:40px}
+  .quick-input{bottom:calc(var(--k-footer-size) + 10px)!important}
+  .mic-fab{bottom:calc(var(--k-footer-size) + 94px)!important}
+}
 .past-panel-head>button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #dce2d8;border-radius:50%;background:#fff;color:#315b43;font-size:28px;line-height:1;cursor:pointer}
 .past-entry-list{overflow:auto;padding:8px 20px 20px}
 .past-entry{padding:17px 10px;border-bottom:1px solid #e7e8df}
