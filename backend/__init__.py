@@ -67,9 +67,18 @@ def create_app(test_config=None):
         app.logger.exception("Aagman database request failed")
         return jsonify(error="The database is unavailable or not initialized. Run the Flask seed command against DATABASE_URL."), 503
 
+    frontend_dir = os.path.abspath(os.path.join(app.root_path, os.pardir, "public"))
+
+    @app.get("/assets/<path:filename>")
+    def frontend_asset(filename):
+        # Serve Vite's hashed JS/CSS from the function bundle too. This keeps
+        # the UI working when Flask owns the request instead of Vercel's static
+        # file layer.
+        return send_from_directory(os.path.join(frontend_dir, "assets"), filename)
+
     @app.get("/")
     def frontend():
-        return send_from_directory(os.path.join(app.root_path, os.pardir, "public"), "index.html")
+        return send_from_directory(frontend_dir, "index.html")
 
     if app.config["SOCKETIO_ENABLED"]:
         from flask_jwt_extended import decode_token
