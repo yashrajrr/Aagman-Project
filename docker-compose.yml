@@ -1,0 +1,19 @@
+services:
+  aagman:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATABASE_URL: sqlite:////app/instance/aagman.db
+      SECRET_KEY: ${SECRET_KEY:-development-only-change-this-key}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-development-only-change-this-jwt-key}
+      RETENTION_DAYS: ${RETENTION_DAYS:-365}
+    volumes:
+      - aagman_data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  aagman_data:

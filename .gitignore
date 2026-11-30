@@ -19,3 +19,12 @@ backend/instance/
 
 # Vercel local metadata
 .vercel/
+
+# Locally generated demo video assets; keep them out of source deployments.
+/Aagman-demo*.mp4
+/Aagman-video-script.md
+/aagman-narration.wav
+/make_aagman_video.py
+/render_showcase.py
+/output/
+/screenshots/

@@ -2,6 +2,18 @@
 
 Aagman is a voice-first reception kiosk for organisations in India. It includes a touch-friendly React kiosk, Hindi/Marathi/English speech support, a Flask API, staff tools, ticket tracking, and a local demo history.
 
+## Run the complete demo with Docker
+
+Requirements: Docker Desktop with Docker Compose.
+
+```powershell
+docker compose up --build
+```
+
+Open [http://localhost:3000](http://localhost:3000). The container builds the React kiosk, starts Flask with Socket.IO, creates the SQLite database, and seeds demo entries on first startup. No `.env` file or API key is required. Demo sign-in credentials are `admin / admin123`, `receptionist / front123`, and `staff / staff123`; change them before exposing this demo to a network. The SQLite database persists in a Docker volume. Stop the app with `Ctrl+C`; run `docker compose down` to stop and remove its container.
+
+The Docker files are an optional local/demo path. The existing Vercel build and routing configuration remain unchanged.
+
 ## Run locally
 
 Requirements: Node.js 20+ and Python 3.10+.
